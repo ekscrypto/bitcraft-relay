@@ -1,0 +1,23 @@
+# Machine-facing discovery files for relay.bitcraftsync.app (llms.txt,
+# robots.txt, openapi.json). Paste inside the 443 server block, before the
+# catch-all `location /` (which proxies to mirror-health and would 404 these).
+# Files live in the bitcraft-relay repo under www/.
+
+location = /llms.txt {
+    alias /srv/relay/bitcraft-relay/www/llms.txt;
+    charset utf-8;
+    add_header Cache-Control "public, max-age=3600";
+}
+
+location = /robots.txt {
+    alias /srv/relay/bitcraft-relay/www/robots.txt;
+    charset utf-8;
+    add_header Cache-Control "public, max-age=3600";
+}
+
+location = /openapi.json {
+    alias /srv/relay/bitcraft-relay/www/openapi.json;
+    charset utf-8;
+    add_header Cache-Control "public, max-age=3600";
+    add_header Access-Control-Allow-Origin "*";
+}

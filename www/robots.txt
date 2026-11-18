@@ -1,0 +1,15 @@
+# relay.bitcraftsync.app — community read-only mirror of the BitCraft game databases
+# (not affiliated with Clockwork Labs)
+
+User-agent: *
+Allow: /
+# Large or streaming endpoints: fine for a tool acting on a person's request,
+# not for crawling. Region snapshots are ~280 MiB each.
+Disallow: /roads/region/
+Disallow: /storage-logs
+Disallow: /bitme/
+Disallow: /v1/
+Disallow: /maps/region-
+
+# Overview for LLMs and AI agents: https://relay.bitcraftsync.app/llms.txt
+# API description (OpenAPI 3.1): https://relay.bitcraftsync.app/openapi.json
