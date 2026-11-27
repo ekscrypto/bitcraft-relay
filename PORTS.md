@@ -89,8 +89,8 @@ band after every deploy.
 - UFW allows `3000:3025/tcp` (plus `22/80/443`).
 - The embedded cache in `bitcraft-mirror.service` binds `127.0.0.1:8090`
   (loopback). nginx proxies a fixed allowlist of its routes publicly
-  (`/cache-health`, `/proto`, `/claim`, `/player`, `/deposits`,
-  `/storage-logs`, and the WS `/internal/dim-buildings/ws`) and **not**
+  (`/cache-health`, `/proto`, `/claim`, `/player`, `/leaderboard`,
+  `/deposits`, `/storage-logs`, and the WS `/internal/dim-buildings/ws`) and **not**
   `/internal/stats` — the loopback diagnostics live at
   `curl http://127.0.0.1:8090/internal/stats`. The standalone
   `relay-cache` (`:8089`) was retired with blue.

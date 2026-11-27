@@ -2,7 +2,7 @@
 
 > Community read-only mirror of the BitCraft MMORPG's SpacetimeDB game databases. It serves live game state two ways: a small JSON HTTP API for claims, players, inventories, Hexite deposits and storage logs, and raw SpacetimeDB WebSocket subscriptions for tools that need whole tables. Nothing here can change anything in the game.
 
-Not affiliated with Clockwork Labs or BitCraft Online; uptime and schema stability are best effort. No authentication. Be considerate: results are live, so cache what you fetch for at least a minute and do not poll in a loop.
+Not affiliated with Clockwork Labs or BitCraft Online; uptime and schema stability are best effort. No authentication. Be considerate: results are live, so cache what you fetch for at least a minute and do not poll in a loop. As a working budget, stay under 30 JSON API requests per minute per IP. WebSocket subscribe handshakes are enforced at 30 per minute per IP (short bursts of 10 allowed); beyond that the server answers 429 — open one long-lived connection rather than reconnecting.
 
 **If you can only make HTTP requests, use the JSON API below — it covers most questions about a claim or a player.** The WebSocket mirrors need a SpacetimeDB SDK client and are only worth it for bulk or streaming data. The home page's status tables and the data explorer are JavaScript-rendered; call `/health` instead of reading them.
 
@@ -36,6 +36,13 @@ Ids are 64-bit integers sent as JSON strings; pass them back unchanged. Lookups 
 - `GET /player/<id>/housing` → the player's house and its storage (`status` is `ok` or `noHouse`)
 - `GET /player/<id>/skills` → experience and level per profession
 - `GET /player/<id>/crafts` → the player's crafts; optional `?completed=true|false`
+
+**Leaderboard** (every player, ranked; see the [OpenAPI](https://relay.bitcraftsync.app/openapi.json) for the fields):
+
+- `GET /leaderboard` → the board. Optional `profession=<skill id or name>`, `region=<N>`, `q=<name substring>`, `sort=xp|level`, `limit=` (≤ 500, default 100), `offset=`. `level`/`xp` are the profession's, or the totals with no `profession`. `q` only narrows the rows: `rank` stays the full-board rank. A player's `region` is where they are now, or where they last logged out.
+- `GET /leaderboard/options` → the professions and regions to offer in the pickers
+
+Boards are reused for 5 s and the route is rate limited per IP (30 requests/minute): poll no faster than every 10 s. While regions are still loading the answer is 503 with `"code": "cache_syncing"` and a `Retry-After` header.
 
 **World:**
 

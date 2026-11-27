@@ -584,6 +584,149 @@
     }
    }
   },
+  "/leaderboard": {
+   "get": {
+    "operationId": "getLeaderboard",
+    "summary": "Ranked player board",
+    "description": "Ranks every player by XP (or by level). `level` and `xp` are the selected profession's, or the totals when `profession` is omitted. A player's `region` is where they are now, or where they last logged out. `q` only narrows the rows returned: `rank` stays the rank on the whole (profession, region) board, `total_players` is that board's size and `matches` the number of them passing `q`. `partial` is true while a region is still loading. Each board is reused for 5 s, and the route is rate limited per IP (30 requests/minute): poll no faster than every 10 s.",
+    "parameters": [
+     {
+      "name": "profession",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Skill id (5) or case-insensitive name (Mining), from /leaderboard/options. Omit for the overall board."
+     },
+     {
+      "name": "region",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "One region id, from /leaderboard/options. Omit for all regions."
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "maxLength": 64
+      },
+      "description": "Case-insensitive substring of the username. Omit for every player."
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "xp",
+        "level"
+       ]
+      },
+      "description": "Ranking key. Default: xp."
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 500
+      },
+      "description": "Rows per page. Default: 100."
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "description": "Rows to skip, after the `q` filter. Default: 0."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The board: `scope`, `players[]`, `total_players`, `matches`, `offset`, `limit`, `partial`, `generated_at`. Field definitions: the Leaderboard message in /proto/relay_cache.proto.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Error: JSON `{\"error\": \"<message>\"}` — an unknown profession or region, or a `limit` outside 1..500.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Too many requests from this IP (nginx budget of 30 per minute). Retry after a few seconds.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Error: JSON `{\"error\": \"<message>\", \"code\": \"cache_syncing\"}` with a `Retry-After` header: no region (or the one asked for) has finished loading.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/leaderboard/options": {
+   "get": {
+    "operationId": "getLeaderboardOptions",
+    "summary": "Professions and regions for the leaderboard",
+    "description": "`professions[]` (`skill_id`, `name`, `title`, `max_level`) and `regions[]` (`region`, `name`, `players`, `ready`), plus `defaults` (`limit`, `max_limit`). Reused for 10 s.",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "Pickers for /leaderboard. Field definitions: the LeaderboardOptions message in /proto/relay_cache.proto.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Error: JSON `{\"error\": \"<message>\", \"code\": \"cache_syncing\"}` with a `Retry-After` header while no region has finished loading.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/deposits": {
    "get": {
     "operationId": "getHexiteDeposits",
