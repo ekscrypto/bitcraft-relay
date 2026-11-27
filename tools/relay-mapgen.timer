@@ -1,0 +1,12 @@
+# Re-render the map viewer's region maps (claims, labels, tile sets) every
+# 30 minutes. OnUnitInactiveSec re-arms 30 min after each run finishes.
+[Unit]
+Description=Refresh map viewer region maps
+
+[Timer]
+OnBootSec=10min
+OnUnitInactiveSec=30min
+RandomizedDelaySec=60s
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,35 @@
+# Region maps for the map viewer (www/maps/ — SVG downloads, tile sets,
+# previews, claims/watchtowers/relief sidecars).
+#
+# mapgen (bitcraft-calculator-httpd repo, Sources/bitcraft-roadd) re-renders
+# all nine regions from the relay roads-cache snapshots and the live mirror:
+# claim names come from claim_state on the 3000+N mirror ports, and mapgen
+# derives that mirror host from --relay, so the public URL is required here
+# (a loopback URL would point the mirror queries at 127.0.0.1). Tile sets are
+# staged in .region-N.tmp and swapped in atomically; a failed region keeps
+# the previous set. The roads overlays (region-N-roads/) and index.html are
+# not mapgen outputs and are left untouched. Triggered by relay-mapgen.timer;
+# a oneshot unit never overlaps itself.
+#
+# A full pass re-renders every region unconditionally (no ETag skip like
+# roadsgen) and takes a few minutes of niced CPU (~25 s/region); snapshot +
+# biome caches accumulate under www/maps/cache/ (~3 GB, same data the roads
+# cache API already serves).
+[Unit]
+Description=Map viewer region map generator
+After=bitcraft-mirror.service
+
+[Service]
+Type=oneshot
+User=relay
+Group=relay
+ExecStart=/srv/relay/bin/mapgen \
+    --relay https://relay.bitcraftsync.app \
+    --regions 7,8,9,12,13,14,17,18,19 \
+    --px-per-tile 3 \
+    --out /srv/relay/bitcraft-relay/www/maps
+Nice=10
+IOSchedulingClass=idle
+MemoryHigh=2G
+MemoryMax=3G
+TimeoutStartSec=15min
