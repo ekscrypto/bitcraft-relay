@@ -28,6 +28,12 @@ ExecStart=/srv/relay/bin/mapgen \
     --regions 7,8,9,12,13,14,17,18,19 \
     --px-per-tile 3 \
     --out /srv/relay/bitcraft-relay/www/maps
+# mapgen parallelises on rayon's global pool, which defaults to one thread per
+# core: on the 8-core relay that was 8 runnable threads for the whole run and
+# doubled the load average every 30 min. Two threads keep the run in the
+# background; CPUQuota is the backstop if a non-rayon path ever fans out.
+Environment=RAYON_NUM_THREADS=2
+CPUQuota=200%
 Nice=10
 IOSchedulingClass=idle
 MemoryHigh=2G
